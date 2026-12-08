@@ -9,9 +9,24 @@ export type CreateRecipeInput = {
     steps: string[];
 };
 
-export async function getRecipes() {
-    const recipes = await RecipeModel.find().sort({ _id: -1 });
-    return recipes;
+type GetRecipesArgs = {
+    limit: number;
+    cursor?: string | null;
+};
+
+export async function getRecipes({ limit, cursor }: GetRecipesArgs) {
+    const filter = cursor ? { _id: { $lt: cursor } } : {};
+
+    const docs = await RecipeModel.find(filter)
+        .sort({ _id: -1 })
+        .limit(limit + 1);
+
+    const hasMore = docs.length > limit;
+    const items = hasMore ? docs.slice(0, limit) : docs;
+    const last = items.at(-1);
+    const nextCursor = hasMore && last ? String(last._id) : null;
+
+    return { items, nextCursor };
 }
 
 export async function getRecipeById(id: string) {
