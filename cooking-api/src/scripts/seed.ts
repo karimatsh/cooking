@@ -3,6 +3,7 @@ import { connectDb } from '../config/db.js';
 import { RecipeModel } from '../recipes/recipe.model.js';
 import { UserModel } from '../users/user.model.js';
 import { UserRecipeModel } from '../userRecipes/userRecipe.model.js';
+import {hashPassword} from "../auth/password.js";
 
 await connectDb();
 
@@ -32,17 +33,29 @@ const recipes = await RecipeModel.insertMany([
         steps: ['Hamısını doğra', 'Duz və yağ əlavə et'],
     },
 ]);
-
+const [asimHash, karimatHash, adminHash] = await Promise.all([
+    hashPassword("Asim2026"),
+    hashPassword("Karimat2026"),
+    hashPassword("!Admin2026"),
+]);
 // 3) Users
 const users = await UserModel.insertMany([
     {
         name: 'Asim',
         email: 'asim@test.az',
+        password: asimHash
     },
     {
         name: 'Karimat',
         email: 'karimat@test.az',
+        password: karimatHash
     },
+    {
+        name: "Cooking Admin",
+        email: "admin@test.az",
+        role: "admin",
+        password: adminHash
+    }
 ]);
 
 
@@ -68,3 +81,5 @@ const userRecipes = await UserRecipeModel.insertMany([
 
 console.log(`Seed: ${recipes.length} recipes, ${users.length} users, ${userRecipes.length} userRecipes`);
 await mongoose.disconnect();
+
+
